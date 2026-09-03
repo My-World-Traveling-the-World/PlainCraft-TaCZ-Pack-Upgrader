@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "plaincraft_tacz_pack_upgrader",
+  "version": "${version}",
+  "name": "PlainCraft TACZ Pack Upgrader",
+  "description": "One-time, backup-first upgrade of legacy TACZ gun packs for Minecraft 1.21.1.",
+  "authors": ["Plain Craft"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["local.plaincraft.taczupgrader.PlainCraftTaczPackUpgrader"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  }
+}
