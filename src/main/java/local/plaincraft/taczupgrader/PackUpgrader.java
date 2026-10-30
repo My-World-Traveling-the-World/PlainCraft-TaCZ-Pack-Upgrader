@@ -263,17 +263,39 @@ final class PackUpgrader {
         String type = string(json, "type");
         if ("forge:nbt".equals(type) || "forge:partial_nbt".equals(type)) {
             JsonElement item = json.remove("item");
-            json.remove("nbt");
+            JsonElement nbt = json.remove("nbt");
             if (vanillaRecipe) {
+                // 普通合成表（shaped/shapeless）不支持自定义 NBT 组件，丢弃 NBT 并退化为按 item 匹配。
                 json.remove("type");
                 if (item != null) json.add("item", item);
             } else {
+                // TaCZ 枪械台材料：必须保留 NBT，否则弹药/枪械配方会因缺少 AmmoId 等而无法匹配。
                 json.addProperty("type", "tacz:nbt");
                 json.addProperty("partial", "forge:partial_nbt".equals(type));
                 if (item != null) json.add("items", item);
+                if (nbt != null) json.add("nbt", nbt);
             }
         }
-        JsonElement tag = json.get("tag"); if (tag != null && tag.isJsonPrimitive()) json.addProperty("tag", tag.getAsString().replace("forge:", "c:"));
+        JsonElement tag = json.get("tag");
+        if (tag != null && tag.isJsonPrimitive()) {
+            json.addProperty("tag", migrateTag(tag.getAsString()));
+        }
+    }
+
+    /**
+     * 将 Forge 标签与过时的旧单数标签映射到 Fabric 约定标签的当前名称。
+     * 仅做已知映射，未知标签原样保留，交由游戏运行时解析。
+     */
+    private static String migrateTag(String tag) {
+        String migrated = tag.replace("forge:", "c:");
+        return switch (migrated) {
+            case "c:leather" -> "c:leathers";
+            case "c:glass" -> "c:glass_blocks";
+            case "c:gunpowder" -> "c:gunpowders";
+            case "c:ingots" -> "c:ingots/iron"; // 保守：历史上少数包用裸 ingots 表铁锭
+            case "c:gems" -> "c:gems/diamond";   // 同上，兜底
+            default -> migrated;
+        };
     }
 
     private static void stack(JsonObject json) {
