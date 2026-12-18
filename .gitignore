@@ -1,8 +1,16 @@
 .gradle/
 build/
 out/
+bin/
+run/
+runs/
+logs/
+*.log
+*.log.*
 .idea/
 *.iml
-bin/
+.vscode/
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+.DS_Store
+Thumbs.db
